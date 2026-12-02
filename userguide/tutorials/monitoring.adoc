@@ -208,7 +208,9 @@ Kill Bill's own metrics don't include distributed traces. To get request traces,
 # OpenTelemetry Java agent (any OTLP backend)
 -javaagent:/opt/otel/opentelemetry-javaagent.jar
 -Dotel.service.name=killbill
--Dotel.exporter.otlp.endpoint=http://localhost:4317
+-Dotel.exporter.otlp.endpoint=http://localhost:4318
+# The agent defaults to OTLP over HTTP (port 4318). For gRPC (port 4317), also set:
+# -Dotel.exporter.otlp.protocol=grpc
 
 # or Azure Monitor OpenTelemetry Java agent (Application Insights)
 -javaagent:/opt/appinsights/applicationinsights-agent.jar
@@ -261,9 +263,10 @@ public class Activator extends KillbillActivatorBase {
 
         scheduler = Executors.newSingleThreadScheduledExecutor();
         scheduler.scheduleAtFixedRate(() -> {
+            // Kill Bill counters can go down (@Counted is non-monotonic by default): use UpDownCounters
             kbRegistry.getCounters().forEach((name, counter) -> {
                 if (bridged.add(name)) {
-                    meter.counterBuilder(name).buildWithCallback(m -> m.record(counter.getCount()));
+                    meter.upDownCounterBuilder(name).buildWithCallback(m -> m.record(counter.getCount()));
                 }
             });
             kbRegistry.getTimers().forEach((name, timer) -> {
