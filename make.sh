@@ -22,8 +22,9 @@ mkdir -p $SELFCONTAINED_BUILD_DIR/stylesheets $SELFCONTAINED_BUILD_DIR/javascrip
 cp -rf stylesheets/* $SELFCONTAINED_BUILD_DIR/stylesheets
 cp -rf javascripts/* $SELFCONTAINED_BUILD_DIR/javascripts
 
-# -maxdepth 2 to avoid building the included files (userguide/*/includes)
-for doc in `find $USERGUIDE_INPUT_DIR -maxdepth 2 -type f -name '*.adoc'`; do
+# -maxdepth 2 to avoid building the included files (userguide/*/includes);
+# userguide/includes/ holds shared snippets (cards, embeds), not pages
+for doc in `find $USERGUIDE_INPUT_DIR -maxdepth 2 -type f -name '*.adoc' -not -path "$USERGUIDE_INPUT_DIR/includes/*"`; do
   echo "Building $doc"
   $SELFCONTAINED_BUILD $doc
 done
