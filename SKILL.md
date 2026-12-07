@@ -1,6 +1,6 @@
 ---
 name: killbill
-description: Use when working with the Kill Bill open source billing and payments platform, or with Aviate, Kill Bill's premium enterprise control plane. This skill helps with subscriptions, invoices, payments, catalog configuration, plugins, APIs, Kaui administration, tenant configuration, Java plugin development, and Aviate setup/configuration.
+description: Use when working with the Kill Bill open source billing and payments platform, or with Aviate, the enterprise edition of Kill Bill. This skill helps with subscriptions, invoices, payments, catalog configuration, plugins, APIs, Kaui administration, tenant configuration, Java plugin development, and Aviate setup/configuration.
 metadata:
   version: "1.0"
 ---
@@ -13,7 +13,7 @@ Kill Bill is an open-source subscription billing and payments platform. It handl
 
 Kaui is the companion admin UI for Kill Bill, used for day-to-day billing operations. 
 
-Aviate is Kill Bill's premium companion control plane, used to configure catalogs, taxes, plugins, invoice/email templates, tenant settings, and to monitor deployment health. 
+Aviate is the enterprise edition of Kill Bill: a commercially licensed product, built by the Kill Bill team, that includes the Kill Bill engine and runs in the customer's own infrastructure. It adds product and pricing (catalog editor, coupons), quotes and orders, usage metering, prepaid credits and wallets, tax rates, custom invoice sequencing, billing operations and system health, with Premium support. It is used to configure catalogs, taxes, plugins, invoice/email templates, tenant settings, and to monitor deployment health. Pricing: https://killbill.io/pricing (flat fee, never a share of revenue). Product overview: https://killbill.io/aviate. 
 
 | Component | Role |
 | --- | --- |
@@ -29,7 +29,8 @@ In short: **use Aviate to set things up, use Kaui to run billing operations.**
 - Client libraries: `killbill-client-java`, `killbill-client-python`, `killbill-client-ruby`, `killbill-client-js`
 - Plugin manager (KPM): Used to install plugins using `kpm install_java_plugin <plugin-name>`
 - Docker: `killbill/killbill` and `killbill/kaui` images
-- Aviate UI: `https://aviate.killbill.io` — premium enterprise control plane for catalog, tax, and health configuration
+- Aviate UI: `https://aviate.killbill.io` — Aviate's browser interface for catalog, tax, and health configuration; also hosts the free evaluation sandbox (sign-up: `https://aviate.killbill.io/sign-up`)
+- Aviate product, pricing and demo: `https://killbill.io/aviate`, `https://killbill.io/pricing`, `https://killbill.io/contact-us` (book a demo)
 - MCP server: `https://apidocs-mcp.killbill.io/mcp` — provides direct access to Kill Bill API documentation; can generate accurate, up-to-date API usage examples and scripts
 
 **Authentication:** HTTP Basic Auth (`-u <username>:<password>`) plus required multi-tenancy headers `X-Killbill-ApiKey` and `X-Killbill-ApiSecret`. Every mutating call should also include `X-Killbill-CreatedBy` (and optionally `X-Killbill-Reason` / `X-Killbill-Comment`). Aviate endpoints require a JWT ID token (`Authorization: Bearer ${ID_TOKEN}`) in addition to standard tenant headers.
@@ -181,10 +182,10 @@ See the [Getting Started guide](https://docs.killbill.io/latest/getting_started)
 
 Once Kill Bill (and Kaui) are running, connecting the instance to Aviate is optional.
 
-Aviate is available in multiple plan tiers (Entourage, Growth, Flock, Finance), each unlocking progressively more capability — but for setup purposes, the key distinction is simpler: **shared sandbox vs. self-hosted deployment**.
+For setup purposes, the key distinction is: **shared sandbox vs. self-hosted deployment**.
 
 - **Free/sandbox users** get access to a shared Aviate sandbox with the plugin already installed and running — no setup required, just log in at [aviate.killbill.io](https://aviate.killbill.io) and start configuring.
-- **Paid tier users** (Growth and above, since the Aviate plugin runtime itself is a Growth-tier-and-up capability) connect their own Kill Bill deployment instead: add a custom deployment (URL + credentials) via the Aviate UI, then install the Aviate plugin onto that instance directly from the UI. See [Aviate Deployment Management Guide](https://docs.killbill.io/latest/aviate-deployment-management)
+- **Aviate customers** connect their own Kill Bill deployment instead: add a custom deployment (URL + credentials) via the Aviate UI, then install the Aviate plugin onto that instance directly from the UI. See [Aviate Deployment Management Guide](https://docs.killbill.io/latest/aviate-deployment-management)
 ---
 
 ### Environments
@@ -947,7 +948,7 @@ echo "no separate Aviate endpoint for reading the full catalog back out."
 7. **Validate XML catalogs** — Check the catalog via the Catalog validation API; test in sandbox first since catalog changes can affect subscriptions on active plans
 8. **Upload the catalog** — `POST /1.0/kb/catalog/xml` per tenant, or use the Kaui catalog interface for simpler catalogs built directly in the UI
 
-> If Aviate is available (Growth tier and above), steps 1–4, and 8 above can instead be done via the Aviate Catalog UI/API at the individual plan/product level without managing full catalog versions — see Aviate Features and the Core Kill Bill vs. Aviate decision table above.
+> If Aviate is available, steps 1–4, and 8 above can instead be done via the Aviate Catalog UI/API at the individual plan/product level without managing full catalog versions — see Aviate Features and the Core Kill Bill vs. Aviate decision table above.
 
 
 ### Payments
@@ -983,7 +984,7 @@ echo "no separate Aviate endpoint for reading the full catalog back out."
 
 ### Setting up Aviate
 
-**Path A — Sandbox (Free tier)**
+**Path A — Sandbox (free)**
 
 1. **Log in** at [aviate.killbill.io](https://aviate.killbill.io) — shared sandbox instance, Aviate plugin pre-installed, no setup required
 2. **Work through the Get Started checklist** — Company Settings → Catalog → Tax
@@ -992,17 +993,15 @@ echo "no separate Aviate endpoint for reading the full catalog back out."
 **Path B — Self-hosted (your own Kill Bill deployment)**
 
 1. **Log in** at [aviate.killbill.io](https://aviate.killbill.io)
-2. **Upgrade your plan:**
-    - **Entourage** — add one local deployment; manage XML catalog and tenant settings via the Aviate UI (no Aviate plugin features)
-    - **Growth or above** — add deployment(s), install the Aviate plugin, and unlock the full Aviate feature set (Catalog UI/API, Metering, Wallet, Coupons, Custom Invoice Sequencing, Health)
+2. **Have an Aviate subscription** — see https://killbill.io/pricing or book a demo at https://killbill.io/contact-us
 3. **Add a local deployment** — provide your Kill Bill instance's URL and credentials (API key, API secret, admin user) via the Aviate UI
-4. **(Growth+ only) Install the Aviate plugin** — done directly from the Aviate UI once the deployment is added
-5. **(Growth+ only) Verify** — confirm the plugin shows green/`RUNNING` via Kaui's plugins screen, and that the Health dashboard is reporting data
-6. **Use Aviate features** — Entourage: XML catalog and tenant settings only. Growth+: Catalog UI/API, Usage/Metering, Wallet, Coupons, Custom Invoice Sequencing, Health dashboard/API
+4. **Install the Aviate plugin** — done directly from the Aviate UI once the deployment is added
+5. **Verify** — confirm the plugin shows green/`RUNNING` via Kaui's plugins screen, and that the Health dashboard is reporting data
+6. **Use Aviate features** — Catalog UI/API, Usage/Metering, Wallet, Coupons, Custom Invoice Sequencing, Health dashboard/API
 
 ### Creating catalog products/plans via Aviate
 
-1. **Confirm tier and feature flag** — requires Growth tier or above.
+1. **Confirm the feature is enabled** — requires an Aviate subscription.
 2. **Create product + plan + pricelist together** — via the Aviate UI's "Create Product, Plan, Pricelist" screen (or `POST /catalog/inputData`), entering product name, plan definition, and price in one flow
 3. **Add additional plans to the product as needed** — via Aviate UI's "Add New Plan," screen or the `/POST/catalog/plan` API. Configure appropriate phases (`DISCOUNT`, `EVERGREEN`, etc.)
 4. **For usage-based plans** — define a billing meter, configure tiers/blocks, and assign usage-based prices per block
@@ -1014,7 +1013,7 @@ echo "no separate Aviate endpoint for reading the full catalog back out."
 
 ### Configuring and using Aviate Tax
 
-1. **Confirm tier and feature flag** — requires Growth tier or above.
+1. **Confirm the feature is enabled** — requires an Aviate subscription.
 2. **Configure tax codes and products** — via the Aviate UI or the per-tenant config API; define codes (`rate`, `startingOn`/`stoppingOn`, `country`) and associate each with the relevant products
 3. **Create the account** — ensure the account's tax registration country is set correctly; tax only applies if it matches a code's `country`
 4. **Create the subscription** — for a product with associated tax codes; the tax invoice item is generated automatically, no separate tax API call needed
@@ -1022,7 +1021,7 @@ echo "no separate Aviate endpoint for reading the full catalog back out."
 
 ### Recording usage via Aviate Metering
 
-1. **Confirm tier and feature flag** — requires Growth tier or above.
+1. **Confirm the feature is enabled** — requires an Aviate subscription.
 2. **Create a billing meter** — via the Aviate Catalog UI (as part of "Creating Usage Plans") or `POST /v1/metering/billingMeters`
 3. **Create a catalog plan referencing the meter's code** — via the Catalog workflow above; without this, events record but nothing invoices
 4. **Create the account and subscription** — standard flow, on the usage-based plan
@@ -1085,7 +1084,7 @@ Understand these common Kill Bill concepts:
 - **Aviate: don't mix core Usage APIs and Metering for the same subscription** — use either the core Kill Bill Usage API (pre-aggregated data) *or* Aviate Metering (raw events) per subscription, not both; mixing them produces inconsistent or duplicated usage data.
 - **Aviate: ID token required in addition to tenant headers** — Aviate-specific endpoints (Wallet, Metering, Health, Coupons, Catalog) need a JWT `Authorization: Bearer ${ID_TOKEN}` on top of the standard `X-Killbill-ApiKey`/`X-Killbill-ApiSecret` headers; a request with valid tenant headers but no token will still fail.
 - **Aviate: Edit Plan requires resending every phase's price, not just the changed one** — the Modify Plan API (and its UI counterpart) requires all fixed and recurring prices to be resent for every phase on the plan, even ones that aren't changing; omitting an unchanged phase's price can unintentionally clear it.
-- **Aviate: a missing feature may just be a tier limit, not a bug** — capabilities like Health monitoring, Wallet/Coupons, or quote-to-cash workflows are gated by plan tier (Entourage/Growth/Flock/Finance); check tier availability before assuming something is broken or missing.
+- **Aviate: a missing feature may not be enabled, not a bug** — some capabilities are in early access (Insider Preview) and must be enabled by the Kill Bill team; check that before assuming something is broken or missing.
 - **Aviate Plugin fails to start after install** — a common cause is missing Aviate database tables; if using Flyway for migrations, check for migration errors first
 - **Catalog plugin precedence** — Once the aviate plugin is installed, the Aviate-served catalog takes priority over anything created via the plain `/1.0/kb/catalog` APIs — don't assume standard catalog-upload behavior still applies.
 - **Aviate: tax silently generates nothing if a product has no associated tax code** — unlike a validation error, an untaxed product just produces no tax invoice item; if tax seems "not working," check the `products` mapping in the tax config before assuming the rate/country/date logic is at fault.
