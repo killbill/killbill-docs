@@ -10,8 +10,12 @@
 #
 # For every <site_root>/<version>/**/*.html (version = 0.N):
 #   - remove any existing <link rel="canonical"> and <meta name="robots">
-#   - if <site_root>/latest/ has the same file (or the overrides file maps it to an
-#     existing /latest/ file): add <link rel="canonical" href="https://docs.killbill.io/latest/...">
+#   - old versions (every version except the one in <site_root>/latest.txt):
+#     add <meta name="robots" content="noindex, follow">. A canonical to /latest/ is only a
+#     hint, and search engines ignore it when the old page differs from the latest one.
+#   - current version (a copy of /latest/): if <site_root>/latest/ has the same file (or the
+#     overrides file maps it to an existing /latest/ file): add
+#     <link rel="canonical" href="https://docs.killbill.io/latest/...">
 #   - otherwise, or when the /latest/ page is itself noindex (404.html):
 #     add <meta name="robots" content="noindex, follow">
 # For every <site_root>/latest/**/*.html with neither tag (pages not rebuilt from this
@@ -35,6 +39,9 @@ if root.nil? || !File.directory?(File.join(root, 'latest'))
 end
 
 latest_dir = File.join(root, 'latest')
+latest_txt = File.join(root, 'latest.txt')
+current_version = File.exist?(latest_txt) ? File.read(latest_txt).strip : nil
+warn 'canonicalize_versions: latest.txt missing, every version directory gets noindex' if current_version.nil?
 # page => true when the /latest/ page is indexable, false when it is noindex (e.g. 404.html)
 latest_pages = Dir.glob('**/*.html', base: latest_dir).to_h do |p|
   [p, File.binread(File.join(latest_dir, p)) !~ /<meta\s[^>]*name=["']?robots["']?[^>]*noindex/i]
@@ -84,6 +91,7 @@ Dir.children(root).select { |d| d =~ VERSION_DIR && File.directory?(File.join(ro
   version_dir = File.join(root, version)
   Dir.glob('**/*.html', base: version_dir).sort.each do |page|
     target = overrides["#{version}/#{page}"] || overrides[page] || page
+    target = 'noindex' if version != current_version
     if target != 'noindex' && !latest_pages[target]
       unmapped << "#{version}/#{page}" if target == page && !latest_pages.key?(page)
       warn "canonicalize_versions: override target latest/#{target} missing for #{version}/#{page}" if target != page

@@ -24,8 +24,9 @@ end
 base_url ||= 'https://docs.killbill.io/latest/'
 base_url += '/' unless base_url.end_with?('/')
 
-# Same selection as make.sh: userguide/*.adoc and userguide/*/*.adoc
-sources = Dir.glob(File.join(src_dir, '*.adoc')) + Dir.glob(File.join(src_dir, '*', '*.adoc'))
+# Same selection as make.sh: userguide/*.adoc and userguide/*/*.adoc, except userguide/includes/
+sources = Dir.glob(File.join(src_dir, '*.adoc')) +
+          Dir.glob(File.join(src_dir, '*', '*.adoc')).reject { |f| File.basename(File.dirname(f)) == 'includes' }
 source_by_name = sources.group_by { |f| File.basename(f, '.adoc') }
 
 def git(*args)
